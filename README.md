@@ -2,6 +2,8 @@
 
 连接农业四情测报平台的区域、设备和传感器数据。使用平台独立 API 域名 `https://api.farm.0531yun.cn`，按接口说明第 2.1、2.5、2.6、2.8、3.9、4.4 节请求数据。远程接入支持 Streamable HTTP 和 Bearer Token。
 
+当前部署在 Render Free。WorkBuddy 的 MCP 地址为 `https://tiana49-farm-mcp.onrender.com/mcp`。连接时使用管理员分配的访问 Token。免费实例空闲 15 分钟后会休眠，首次连接可能需要约一分钟，超时后可重试。
+
 | 工具 | 用途 |
 | --- | --- |
 | `list_farm_groups` | 查询有权限访问的区域，可按名称过滤 |
@@ -34,21 +36,21 @@ python -m pip install -r requirements.txt
 | `FARM_API_USERNAME` | 农田平台账号 |
 | `FARM_API_PASSWORD` | 农田平台密码 |
 | `FARM_MCP_TRANSPORT` | `streamable-http` |
-| `FARM_MCP_PUBLIC_HOST` | 服务域名，例如 `farm-data.onrender.com`，仅填域名 |
+| `FARM_MCP_PUBLIC_HOST` | Render 服务的实际域名，仅填域名 |
 | `FARM_MCP_TOKENS` | 试用者各自的随机 Token，用英文逗号分隔 |
 
 为每位试用者生成一个 Token，命令为 `python -c 'import secrets; print(secrets.token_urlsafe(32))'`。移除某人的 Token 并重启服务即可撤销连接权限。这一版使用同一个上游账号，所有 MCP Token 都对应这个上游账号的数据范围。若不同用户需要不同地块权限，可分别部署并为每个实例配置不同权限的农田平台账号。
 
 ## 在 WorkBuddy 中接入
 
-打开「专家·技能·连接器 → 连接器 → 自定义连接器」，在 MCP 配置的 `mcpServers` 中添加下面的条目。使用真实域名和分配给你的 MCP Token，并启用该连接器。
+打开「专家·技能·连接器 → 连接器 → 自定义连接器」，在 MCP 配置的 `mcpServers` 中添加下面的条目，把 `<个人 MCP Token>` 换成分配给你的访问 Token，然后启用连接器。部署管理员可在 Render 服务的 **Environment** 中管理 `FARM_MCP_TOKENS`。
 
 ```json
 {
   "mcpServers": {
     "farm-data": {
       "type": "streamableHttp",
-      "url": "https://farm-data.onrender.com/mcp",
+      "url": "https://tiana49-farm-mcp.onrender.com/mcp",
       "headers": {
         "Authorization": "Bearer <个人 MCP Token>"
       }
